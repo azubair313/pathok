@@ -27,12 +27,18 @@ Visually impaired students in Bangladesh and Bangla-speaking communities face a 
 ## System Architecture
 
 ```mermaid
-flowchart LR
-    A["Content Extraction<br/>(Python Pipeline)"] -->|Normalized JSON chunks<br/>+ SHA-256 manifest| B["Immutable Book Packs<br/>(Cloudflare R2)"]
-    B --> C["Catalog & Delivery API<br/>(Hono on Cloudflare Workers)"]
-    C -->|Explicit user fetch:<br/>/books/catalog.json + pack.zip| D["Pathok Android App<br/>(Kotlin · Jetpack Compose · Hilt)"]
-    D --> E["Local Persistence<br/>(Room SQLite + Verified Packs)"]
-    E --> F["Reading Engine<br/>(Chunked Bangla/EN TTS · TalkBack)"]
+flowchart TD
+    subgraph Edge["Content & Edge Delivery"]
+        direction LR
+        A["Python Extraction Pipeline<br/>(Normalize & Chunk)"] --> B["Cloudflare R2<br/>(Versioned Packs + SHA-256)"]
+        B --> C["Cloudflare Workers + Hono<br/>(/books/catalog.json)"]
+    end
+    subgraph Device["Pathok Android App (100% Offline After Download)"]
+        direction LR
+        D["Kotlin · Jetpack Compose · Hilt"] --> E["Room SQLite<br/>(Verified Local Packs)"]
+        E --> F["Chunked Bangla/EN TTS<br/>& TalkBack UX"]
+    end
+    C -->|"Explicit user-triggered fetch"| D
 ```
 
 ### Key Engineering Decisions & Tradeoffs
